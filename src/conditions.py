@@ -1,7 +1,7 @@
 """Condition-specific error checks and Supplementary Table S5.
 
 Run with Python, numpy and pandas:
-    python conditions.py --root PATH_TO_PROJECT --out PATH_TO_OUTPUT
+    python src/conditions.py --root PATH_TO_PROJECT --out PATH_TO_OUTPUT
 The root contains data/ and extra_results/. No network or model evaluation.
 All statistics refer to K=8 on the ordinary (training-site) D windows.
 The input files, date order and stored Table 2 metrics are checked before export.
@@ -288,7 +288,7 @@ Dataset & Action & Days & Bias & Energy MAE (h) & \(<0\) (\%) & Magnitude & \(>1
 Measured power exceeded one in """ + (
         rf"{obs[0]:.2f}\% of hours in Australia, {obs[1]:.2f}\% in China and {obs[2]:.2f}\% in Romania."
         ) + r"""
-The accompanying file \texttt{conditions.csv} gives the results for each of the 24 leads and each month.
+The repository file \texttt{results/conditions.csv} gives the results for each of the 24 leads and each month.
 \par\endgroup""")
     (out/"conditions_s5.tex").write_text("\n".join(tex)+"\n", encoding="utf-8")
 

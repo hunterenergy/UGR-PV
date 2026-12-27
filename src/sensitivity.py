@@ -1,6 +1,6 @@
 """Replay the vote counts in Fig. 3 and the sensitivity analyses in Figs. 4, S1 and S2.
 
-Use after run_extra.py --rescore-local. All votes in a region use its saved
+Use after src/run_extra.py --rescore-local. All votes in a region use its saved
 C calibration. Only the P10, P20 and P30 rows replace the K=8 cutoffs.
 """
 import os
@@ -91,7 +91,7 @@ def region_points(region, repo, rows, votes):
 
 if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--root',type=Path,default=Path(__file__).resolve().parent)
+    cli.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
     cli.add_argument('--out',type=Path,default=Path('analysis/sensitivity.csv'))
     cli.add_argument('--regions',nargs='+',choices=['AU','CN','RO'],default=['AU','CN','RO'])
     args = cli.parse_args()

@@ -1,6 +1,6 @@
 """Replay raw baseline forecasts and compute paired intervals against UGR-PV.
 
-Run after train_baselines.py and the UGR-PV experiments. This step uses CPU.
+Run after src/train_baselines.py and the UGR-PV experiments. This step uses CPU.
 Per-seed files under raw/ contain the D site IDs, day numbers since 1970-01-01,
 indices, targets, and hourly forecasts. Random is integrated over eight possible
 choices in loss space. Its eight alternatives are stored as Random_candidates.

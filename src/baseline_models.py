@@ -13,7 +13,7 @@ import torch
 from torch import nn
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SEEDS = {"AU": [11, 22, 33, 44, 55], "CN": [11, 22, 33], "RO": [11, 22, 33]}
 # The keys inside the checkpoints are kept compatible with the original fits.
 LABELS = {"R": "reference", "S": "reduced"}

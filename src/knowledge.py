@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import numpy as np
 
-ITEMS = json.loads(Path(__file__).with_name("knowledge.json").read_text(encoding="utf-8-sig"))
+ITEMS = json.loads((Path(__file__).resolve().parents[1] / "knowledge" / "knowledge.json").read_text(encoding="utf-8-sig"))
 TEXTS = [item["text"] for item in ITEMS]
 assert len(set(TEXTS)) == len(ITEMS) == 87
 assert [obj["id"] for obj in ITEMS] == list(range(len(ITEMS)))

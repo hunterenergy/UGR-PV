@@ -12,7 +12,7 @@ from load_data import load_region
 from fusion_model import FusionForecaster, attach
 from knowledge import TEXTS, retrieve
 
-R = Path(__file__).resolve().parent
+R = Path(__file__).resolve().parents[1]
 T0 = time.perf_counter()
 torch.set_float32_matmul_precision('high')
 

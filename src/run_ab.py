@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SEEDS = {'CN':[11,22,33], 'AU':[11,22,33,44,55], 'RO':[11,22,33]}
 BASE = '68a2e4be76fa709455a60272fba8e512c02d81c46e6c671cc9449e374fd6809a'
 E5 = '45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1'
@@ -34,7 +34,8 @@ def validate_base():
 
 
 def hashes(names):
-    return {k:sha(ROOT/k) for k in names}
+    return {k: sha(ROOT / ('knowledge' if k == 'knowledge.json' else 'src') / k)
+            for k in names}
 
 
 def read(path):

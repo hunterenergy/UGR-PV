@@ -1,4 +1,4 @@
-"""Reproduce Figs. 2, 3, 4, S1 and S2 from replay_baselines.py and sensitivity.py.
+"""Reproduce Figs. 2, 3, 4, S1 and S2 from src/replay_baselines.py and src/sensitivity.py.
 
 The plotting code uses matplotlib, numpy and the Python standard library.
 The two example days are at Australian site Z2. The fixed-only strategy has
@@ -33,7 +33,7 @@ def read_rows(path, keys):
     return index
 
 
-def read_data(baselines, analysis):
+def read_curves(baselines):
     raw = json.loads(baselines.read_text(encoding="utf-8-sig"))["examples"]
     curves = {}
     for day in dates:
@@ -43,6 +43,10 @@ def read_data(baselines, analysis):
             raise ValueError(f"Incorrect Z2 example data for {day}")
         np.testing.assert_array_equal(x[:, 0], np.broadcast_to(x[0, 0], (5, 24)))
         curves[day] = x.mean(0)
+    return curves
+
+
+def read_summaries(analysis):
     decisions = read_rows(analysis / "figure3_votes.csv", ["region", "votes"])
     sensitivity = read_rows(analysis / "sensitivity.csv", ["region", "series", "label"])
     data = {}
@@ -70,7 +74,7 @@ def read_data(baselines, analysis):
         pos = thresholds.index(chosen)
         np.testing.assert_allclose(k[1], q[pos])
         data[r] = dict(vote=votes, candidates=k, thresholds=q, choice=pos)
-    return curves, data
+    return data
 
 
 ink = "#1E303E"
@@ -389,11 +393,15 @@ if __name__ == "__main__":
     parser.add_argument("--baselines", type=Path, default=Path("baseline_results/R.json"))
     parser.add_argument("--analysis", type=Path, default=Path("analysis"))
     parser.add_argument("--out", type=Path, default=Path("figures"))
+    parser.add_argument("--summaries-only", action="store_true",
+                        help="Draw Figs. 3, 4, S1 and S2 from the two summary CSVs without hourly curves.")
     args = parser.parse_args()
-    curves, data = read_data(args.baselines, args.analysis)
+    data = read_summaries(args.analysis)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
-    makecase()
+    if not args.summaries_only:
+        curves = read_curves(args.baselines)
+        makecase()
     makevotes()
     for r, name in zip(regions, ["Fig4", "FigS1", "FigS2"]):
         make_sens(r, name)

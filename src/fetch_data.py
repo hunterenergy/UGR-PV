@@ -15,7 +15,7 @@ import zipfile
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "https://ars.els-cdn.com/content/image/1-s2.0-S0169207016000133-mmc1.zip"
 ARCHIVE_SHA = "d68d957270edd93b26a37d0f9b5e901f942abdf34c75eacbe14e417beb16e154"
 # Each entry identifies a repository, a path and the exact SHA-256 of the data.

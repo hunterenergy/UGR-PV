@@ -1,10 +1,10 @@
 """Offline supplementary experiments for UGR-PV.
 
-python -B run_extra.py --plan          # no model calls or output files
-python -B run_extra.py --smoke         # tiny CPU models, disposable directory
-python -B -u run_extra.py --run        # explicit GPU run, resumes completed work
-python -B run_extra.py --verify        # offline replay of choices and D metrics
-python -B run_extra.py --rescore-local # write local_replay for downstream analysis
+python -B src/run_extra.py --plan          # no model calls or output files
+python -B src/run_extra.py --smoke         # tiny CPU models, disposable directory
+python -B -u src/run_extra.py --run        # explicit GPU run, resumes completed work
+python -B src/run_extra.py --verify        # offline replay of choices and D metrics
+python -B src/run_extra.py --rescore-local # write local_replay for downstream analysis
 
 Default output extra_results/<region>/<group>. inputs.npz stores issue features
 in B,Bv,C,D order, dates as days since 1970. Each seed stores best adapters

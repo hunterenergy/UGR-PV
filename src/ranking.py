@@ -1,4 +1,4 @@
-"""Offline UGR-PV Table S4. Python ranking.py --root <UGR-PV> --out <results>.
+"""Offline UGR-PV Table S4. Python src/ranking.py --root <UGR-PV> --out <results>.
 Only reads cached windows and compact rank heads. NumPy + PyTorch CPU.
 """
 from pathlib import Path
@@ -77,7 +77,7 @@ def cached_rank(f, key, pol, cd):
 
 
 def run(root, out):
-    lib = read(root/'knowledge.json')
+    lib = read(root/'knowledge'/'knowledge.json')
     tables = {k: [] for k in ['diagnostics', 'labels_B', 'matched_text', 'figure2', 'ridge_C', 'summary']}
     for r in ['AU', 'CN', 'RO']:
         p = root/'extra_results'/r
@@ -223,6 +223,6 @@ def run(root, out):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--root',type=Path,required=True)
-    ap.add_argument('--out',type=Path,default=Path(__file__).resolve().parent)
+    ap.add_argument('--out',type=Path,default=Path('analysis/ranking'))
     args = ap.parse_args()
     run(args.root,args.out)

@@ -105,7 +105,7 @@ def benchmark(output):
 
 if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--root',type=Path,default=Path(__file__).resolve().parent)
+    cli.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
     args = cli.parse_args()
     counts(args.root, args.root/'extra_results')
     benchmark(args.root/'extra_results')

@@ -1,6 +1,6 @@
 """Create 168-hour power histories, 24-hour targets and day-ahead weather inputs.
 
-Run python load_data.py after fetch_data.py. No torch, tokenization or model weights
+Run python src/load_data.py after src/fetch_data.py. No torch, tokenization or model weights
 are needed to inspect the splits. Dates refer to the start of each target day.
 """
 from pathlib import Path
@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "pv_real"
 REGIONS = {"AU": ("Z1", "Z2", "Z3"), "CN": ("station01", "station04"), "RO": ("a", "b")}
 # First day of each successive partition after A fit.

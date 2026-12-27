@@ -1,7 +1,7 @@
 """Fit both configurations of the five external models for seen and held sites.
 
-Run python train_baselines.py after preparing the data. This stage is independent
-of the language models. Use replay_baselines.py to evaluate the saved weights.
+Run python src/train_baselines.py after preparing the data. This stage is independent
+of the language models. Use src/replay_baselines.py to evaluate the saved weights.
 """
 
 import argparse
@@ -122,7 +122,7 @@ def main():
     torch.set_float32_matmul_precision("high")
     software = dict(torch=str(torch.__version__), xgboost=xgb.__version__, numpy=np.__version__)
     code = {
-        name: digest(ROOT / name)
+        name: digest(ROOT / "src" / name)
         for name in ("train_baselines.py", "baseline_models.py", "load_data.py")
     }
     for region in args.regions:
