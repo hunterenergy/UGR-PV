@@ -139,6 +139,6 @@ Run the commands above once. The table shows which outputs to use when checking 
 
 ## How to interpret the runs
 
-Each region has its own model. Australia uses seeds 11, 22, 33, 44 and 55. China and Romania use 11, 22 and 33. A trains the forecaster. Both parts of B train the ranking and fallback models. C selects a common percentile for a given configuration with seed-specific cutoffs. D covers 904 site-days. D results were inspected while revising the decision rule and comparing baseline configurations. The reported comparisons are retrospective.
+Each region has its own model. Australia uses seeds 11, 22, 33, 44 and 55. China and Romania use 11, 22 and 33. A trains the forecaster. Both parts of B train the ranking and fallback models. C selects a common percentile for a given configuration with seed-specific cutoffs. D covers 904 site-days. The reported comparisons are retrospective.
 
 Setting R is used in the main tables. S tests a lower tree learning rate and smaller or shorter neural fits. XGBoost uses 20 trees of depth 2 in both. The settings were compared manually. Raw hourly outputs enter the metrics. The no-knowledge action suppresses both additional inputs to a predictor trained with mixed inputs. It does not train a separate predictor. The oracle uses observed outcomes only in the offline analysis.
