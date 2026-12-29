@@ -6,14 +6,14 @@ The model forecasts 24 hours of power from a 168-hour history and weather foreca
 
 ## Repository guide
 
-- [results/](results/) holds the 17 CSV files used in the paper and supplement. The table below links to each file.
+- [results/](results/) holds the 20 CSV files used in the paper and supplement. The table below links to each file.
 - [src/](src/) contains the data loaders, forecasters, scoring rules, evaluation scripts and plotting code.
 - [knowledge/knowledge.json](knowledge/knowledge.json) contains the 87 items read by the model. The CSV inventory adds the matching rules and prompt text.
 - [requirements.txt](requirements.txt) lists the training dependencies. Run all commands from the repository root.
 
 ## Results by experiment
 
-AU, CN and RO denote Australia, China and Romania. The 904 site-days in period D comprise 543 in AU, 142 in CN and 219 in RO. Each seed repeats the same days. `seen` means the site was represented in training. `held` and `loso` mark within-region leave-one-site-out tests. Regional means give each site equal weight. The scripts write new outputs to separate directories, so a rerun leaves [results/](results/) intact.
+AU, CN and RO denote Australia, China and Romania. The 904 site-days in period D at the original seven sites (71–181 days per site) comprise 543 in AU, 142 in CN and 219 in RO. Each seed repeats the same days. `seen` means the site was represented in training. `held` and `loso` mark within-region leave-one-site-out tests. Regional means give each site equal weight. The scripts write new outputs to separate directories, so a rerun leaves [results/](results/) intact. Table S7 reports 524 site-days at eight additional stations separately.
 
 | File | Rows | What it contains | Paper |
 |---|---:|---|---|
@@ -31,6 +31,9 @@ AU, CN and RO denote Australia, China and Romania. The 904 site-days in period D
 | [ridge_C.csv](results/ridge_C.csv) | 33 | Single-vote ridge control at three calibration percentiles per seed. Includes the criterion in C, the selected setting and the corresponding errors in D. | Table S4 |
 | [conditions.csv](results/conditions.csv) | 381 | Forecast errors by light level, irradiance ramp, season, month, hour and lead. Includes bias, power-limit excursions and daily energy errors in equivalent full-load hours. | Table S5 |
 | [condition_thresholds.csv](results/condition_thresholds.csv) | 7 | Per-site ramp cutoffs in W/m², calculated as the median daily maximum absolute hourly change in forecast irradiance during A-fit. | Table S5 |
+| [S6_adoption_dates.csv](results/S6_adoption_dates.csv) | 10 | Seven original sites and three regional means. Expected loss for random adoption dates at the observed adoption rate, UGR-PV loss and percentage reductions. | Table S6 |
+| [S7_Hebei_stations.csv](results/S7_Hebei_stations.csv) | 88 | Errors for four methods at eight additional stations, by archive, station and group. Each station has equal weight in its group. | Table S7a |
+| [S6_S7_paired_intervals.csv](results/S6_S7_paired_intervals.csv) | 30 | Signed differences in daily MSE and MAE and their unadjusted 95% intervals, in original units. Negative values favor the first method. | Tables S6 and S7b |
 | [figure2.csv](results/figure2.csv) | 10 | Item, predicted and realized utility, votes and decision for each of five seeds on two Z2 dates. The hourly curves come from the baseline replay. | Fig. 2, Section 6 |
 | [figure3_votes.csv](results/figure3_votes.csv) | 24 | Counts, top-item minus fixed-profile MSE × 10⁵ and win rates for 0–5 votes. The two grouped rows per region summarize those same votes. Count each decision once. | Fig. 3 |
 | [sensitivity.csv](results/sensitivity.csv) | 24 | Mean and standard deviation of errors, adoption and harm rates for 4, 8 and 16 candidates and for the five decision settings at 8 candidates. | Figs. 4, S1, S2 |
@@ -70,7 +73,8 @@ The fetcher checks the input files against the study versions. The original prov
 | Dataset | Files and access | Site-days in period D |
 |---|---|---:|
 | Australia, Z1–Z3 | [GEFCom2014 supplementary archive](https://ars.els-cdn.com/content/image/1-s2.0-S0169207016000133-mmc1.zip), solar Task 15 → `data/solar.csv.gz` | 181 per site |
-| China, Hebei | [Station files](https://github.com/zhy76969-afk/regional-pv-power-dataset), `station01.csv` and `station04.csv` in `data/pv_real/` | 71 per site |
+| China, Hebei (main analysis) | [Station files](https://github.com/zhy76969-afk/regional-pv-power-dataset), `station01.csv` and `station04.csv` in `data/pv_real/` | 71 per site |
+| China, Hebei (Table S7) | [Pinned station files](https://github.com/zhy76969-afk/regional-pv-power-dataset/tree/aca15d4f106628841a3ef36e54fb8a8bb13d61ce), stations 00, 02, 03, 05, 06, 07, 08 and 09 in `data/pv_real/` | 53–71 per site |
 | Romania, systems a and b | [Inverter and forecast files](https://github.com/upb-nlp/PV-Generation-Dataset), `site_a/site_a_hourly_weather.csv`, `site_b/site_b_hourly_weather.csv`, `archived_forecasts/site_a_and_b_lead1.csv` → `data/pv_real/a.csv`, `b.csv`, `met.csv` | 124 and 95 |
 
 If the publisher blocks automatic retrieval, download the competition archive from the [source article](https://doi.org/10.1016/j.ijforecast.2016.02.001) and run `python src/fetch_data.py --australia-zip /path/to/archive.zip`. The other files can also be placed manually. See `src/fetch_data.py` for the file identifiers and checksums.
@@ -117,6 +121,23 @@ python src/paper_figures.py
 
 **Fast path.** If you already have the complete local predictions, weights and decisions, skip training and the score refit. Run only the analysis command in the table below. For plots from existing summaries, see [Redraw the summary figures](#redraw-the-summary-figures). The repository uses local tensor operations and direct regression. No chat service, generation API or paid tokens are needed.
 
+### Adoption dates and additional Hebei stations
+
+Use the saved `extra_results/<region>/sensitivity/` runs from step 1. For Table S6 alone, run `python src/supplementary.py`. It writes `analysis/S6_adoption_dates.csv` and `analysis/S6_paired_intervals.csv`. At each original site and seed, the control adopts the top item on the same number of days as UGR-PV. If the adoption fraction is *p*, its expected loss is *p* times the forced-adoption loss plus *(1 − p)* times the fixed-fusion loss.
+
+To run both tables, keep the source checkpoints and both local model directories. The Table S7 run used PyTorch 2.11.0 with CUDA 12.8, NumPy 2.3.5 and pandas 2.3.3. `--fetch` downloads only missing additional station files into `data/pv_real/` and checks the pinned versions. Omit it if the files are already there.
+
+```bash
+python src/hebei.py --fetch
+python src/supplementary.py --hebei analysis/hebei_errors.npz
+```
+
+`hebei.py` uses the CN forecasters and the ranking and voting rules trained on stations 01 and 04. It keeps eight candidates, five P30 cutoffs for each of seeds 11, 22 and 33, and a two-vote decision. `hebei_policy.py` applies the saved scoring weights. The output `analysis/hebei_errors.npz` stores paired hourly errors and decisions for reuse. The second command writes the three CSV files listed for Tables S6 and S7 under `analysis/`.
+
+Table S7 covers 3 April to 12 June 2019. The new group comprises stations 00, 02, 05 and 06 (258 site-days). The earlier group comprises 03, 07, 08 and 09 (266 site-days). The source archive pools 294 A-fit days from 01 and 04. The local alternative uses each target station’s 16–252 complete days before 27 March 2019 for matching only. Both archives stay fixed. We normalize power by rated capacity, treat duplicate timestamps as missing and keep complete windows. The primary comparison uses the new group and source archive, with forced adoption as the reference.
+
+Both tables use 2,000 paired draws of seven-day circular calendar blocks, synchronized across sites within a dataset. Missing dates remain gaps. For Table S6, each draw recomputes the adoption fraction for each site and seed.
+
 ## Experiment index
 
 Run the commands above once. The table shows which outputs to use when checking a particular result.
@@ -132,6 +153,7 @@ Run the commands above once. The table shows which outputs to use when checking 
 | Table S3 | `src/internal.py` and `src/replay_baselines.py` | `analysis/internal_intervals.csv`, `analysis/fallback_decisions.csv` and `baseline_results/baseline_errors_and_intervals.csv`. Paired daily MSE and MAE, 2,000 synchronized circular seven-day resamples. CSV differences are unscaled. |
 | Table S4 | `src/ranking.py` | `analysis/ranking/` contains B labels, sign and ranking accuracy, score correlation, a linear ranker, score noise, a single ridge vote, boundary reversals, the observed-loss oracle and a matched-profile comparison of prompt effects. |
 | Table S5 | `src/conditions.py` | `analysis/conditions.csv` and `analysis/condition_thresholds.csv` cover forecast daylight, ramps, seasons, months, lead hours, bias, daily energy errors and excursions beyond power limits. |
+| Tables S6 and S7 | `src/supplementary.py`, `src/hebei.py` and `src/hebei_policy.py` | [Recompute the timing control and transfer results](#adoption-dates-and-additional-hebei-stations) with paired daily loss intervals. |
 | Fig. 2 | `src/replay_baselines.py` and `src/ranking.py` | Z2 on 12 March and 8 May 2014. `R.json` contains the curves and `analysis/ranking/figure2.csv` gives score, selected item and realized utility by seed. |
 | Fig. 3 | `src/sensitivity.py` | `analysis/figure3_votes.csv`. One top item per site-day and seed before fallback. Negative top-minus-fixed MSE favors that item. |
 | Figs. 4, S1, S2 | `src/sensitivity.py` | `analysis/sensitivity.csv`. Nested K = 4, 8, 16, then forced adoption, P10, P20, P30 and fixed fusion with K = 8. All five data plots go to `figures/`. |
@@ -139,6 +161,6 @@ Run the commands above once. The table shows which outputs to use when checking 
 
 ## How to interpret the runs
 
-Each region has its own model. Australia uses seeds 11, 22, 33, 44 and 55. China and Romania use 11, 22 and 33. A trains the forecaster. Both parts of B train the ranking and fallback models. C selects a common percentile for a given configuration with seed-specific cutoffs. D covers 904 site-days. The reported comparisons are retrospective.
+Each region has its own model. Australia uses seeds 11, 22, 33, 44 and 55. China and Romania use 11, 22 and 33. A trains the forecaster. Both parts of B train the ranking and fallback models. C selects a common percentile for a given configuration with seed-specific cutoffs. The original seven-site comparisons on 904 site-days in D are retrospective.
 
 Setting R is used in the main tables. S tests a lower tree learning rate and smaller or shorter neural fits. XGBoost uses 20 trees of depth 2 in both. The settings were compared manually. Raw hourly outputs enter the metrics. The no-knowledge action suppresses both additional inputs to a predictor trained with mixed inputs. It does not train a separate predictor. The oracle uses observed outcomes only in the offline analysis.
